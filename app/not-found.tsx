@@ -1,0 +1,2 @@
+import Link from "next/link";
+export default function NotFound(){return <section className="section"><div className="container"><span className="eyebrow">404 · Page not found</span><h1>This route has not been built or may have moved.</h1><p className="lede">Browse all solutions or return home.</p><div style={{display:"flex",gap:10}}><Link className="btn" href="/">Return home</Link><Link className="btn secondary" href="/solutions">All solutions</Link></div></div></section>}

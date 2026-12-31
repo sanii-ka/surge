@@ -1,0 +1,140 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  QUALIFIED
+  DEMO_SCHEDULED
+  PROPOSAL_SENT
+  WON
+  LOST
+  SPAM
+}
+
+enum ContactMethod {
+  EMAIL
+  PHONE
+  WHATSAPP
+}
+
+model Lead {
+  id             String        @id @default(cuid())
+  idempotencyKey String        @unique @map("idempotency_key")
+  name           String
+  contactMethod  ContactMethod @map("contact_method")
+  email          String?
+  phone          String?
+  businessName   String?       @map("business_name")
+  city           String?
+  preferredTime  String?       @map("preferred_time")
+  solutionId     String?       @map("solution_id")
+  solutionSlug   String?       @map("solution_slug")
+  requestType    String        @map("request_type")
+  description    String?
+  marketingConsent Boolean     @default(false) @map("marketing_consent")
+  status         LeadStatus    @default(NEW)
+  nextActionAt   DateTime?     @map("next_action_at")
+  sourceDomain   String?       @map("source_domain")
+  campaign       String?
+  sessionId      String?       @map("session_id")
+  createdAt      DateTime      @default(now()) @map("created_at")
+  updatedAt      DateTime      @updatedAt @map("updated_at")
+  notes          LeadNote[]
+  notifications  Notification[]
+
+  @@index([status, createdAt])
+  @@index([solutionId, createdAt])
+  @@map("leads")
+}
+
+model LeadNote {
+  id        String   @id @default(cuid())
+  leadId    String   @map("lead_id")
+  body      String
+  authorId  String   @map("author_id")
+  createdAt DateTime @default(now()) @map("created_at")
+  lead      Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+
+  @@index([leadId, createdAt])
+  @@map("lead_notes")
+}
+
+model Notification {
+  id          String   @id @default(cuid())
+  leadId      String   @map("lead_id")
+  channel     String
+  status      String   @default("PENDING")
+  attempts    Int      @default(0)
+  lastError   String?  @map("last_error")
+  nextAttemptAt DateTime @default(now()) @map("next_attempt_at")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+  lead        Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+
+  @@index([status, nextAttemptAt])
+  @@map("notifications")
+}
+
+model AnalyticsEvent {
+  id          String   @id @default(cuid())
+  eventName   String   @map("event_name")
+  eventId     String   @unique @map("event_id")
+  sessionId   String   @map("session_id")
+  visitorId   String   @map("visitor_id")
+  pagePath    String   @map("page_path")
+  solutionId  String?  @map("solution_id")
+  properties  Json     @default("{}")
+  occurredAt  DateTime @map("occurred_at")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@index([eventName, occurredAt])
+  @@index([sessionId, occurredAt])
+  @@map("analytics_events")
+}
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  role         String   @default("OWNER")
+  passwordHash String   @map("password_hash")
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+  sessions     AdminSession[]
+
+  @@map("admin_users")
+}
+
+model AdminSession {
+  id        String    @id @default(cuid())
+  userId    String    @map("user_id")
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at")
+  revokedAt DateTime? @map("revoked_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+  user      AdminUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+  @@map("admin_sessions")
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String   @map("actor_id")
+  action     String
+  entityType String   @map("entity_type")
+  entityId   String   @map("entity_id")
+  metadata   Json     @default("{}")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@index([actorId, createdAt])
+  @@map("audit_logs")
+}
