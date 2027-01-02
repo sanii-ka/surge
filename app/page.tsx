@@ -1,16 +1,264 @@
 import Link from "next/link";
-import {WorkflowPreview} from "@/components/WorkflowPreview";
-import {Finder} from "@/components/Finder";
-import {catalogue} from "@/lib/catalogue";
+import Image from "next/image";
+import { HeroStage } from "@/components/HeroStage";
+import { OfferingExplorer } from "@/components/OfferingExplorer";
+import { RevealOnScroll } from "@/components/RevealOnScroll";
+import { ScrollParallax } from "@/components/ScrollParallax";
+import { PopCard } from "@/components/PopCard";
+import { TiltCard } from "@/components/TiltCard";
+import { Finder } from "@/components/Finder";
+import { ProjectModalTrigger } from "@/components/ProjectModalTrigger";
+import { ArrowRightIcon, ChevronDownIcon } from "@/components/Icons";
+import { SITE_MEDIA } from "@/lib/media";
 
-export default function Home(){
- return <>
- <section className="hero"><div className="container hero-grid"><div><span className="eyebrow">PW-Surge Technologies</span><h1>Websites and software built around how you work.</h1><p className="lede">Sell online, keep stock up to date or follow up with every enquiry. PW-Surge Technologies builds websites, business software and automations for growing businesses in India.</p><div className="hero-actions"><Link className="btn" href="/find-my-solution" data-analytics-action="hero-find" data-analytics-placement="hero">Find my solution</Link><Link className="btn secondary" href="/contact" data-analytics-action="hero-discuss" data-analytics-placement="hero">Discuss a project</Link></div></div><WorkflowPreview/></div></section>
- <section className="section-tight" style={{background:"white"}}><div className="container"><span className="eyebrow">What are you trying to do?</span><div className="grid grid-3" style={{marginTop:20}}>{[["Sell and enquire","Websites that make services and products easy to understand.","/solutions?group=Websites%20%26%20commerce"],["Run daily operations","Inventory, procurement, CRM and industry workflows.","/solutions?group=Business%20software"],["Remove repetitive work","Connect approvals, reminders and routine conversations.","/solutions?group=Automation"]].map(([h,p,l])=><Link className="card" href={l} key={h}><h3>{h}</h3><p className="muted">{p}</p><strong>Browse →</strong></Link>)}</div></div></section>
- <section className="section"><div className="container"><span className="eyebrow">Catalogue</span><h2>Choose the outcome, then the right workflow.</h2><div className="solution-list">{catalogue.filter(o=>o.featuredOrder<=8).map(o=><Link className="solution-item" href={`/solutions/${o.slug}`} key={o.id}><span className="tag">{o.group}</span><h3>{o.title}</h3><p>{o.summary}</p><strong>View solution →</strong></Link>)}</div><p style={{marginTop:20}}><Link className="btn secondary" href="/solutions">All solutions</Link></p></div></section>
- <section className="section" style={{background:"var(--ink)",color:"white"}}><div className="container hero-grid"><div><span className="eyebrow" style={{color:"#84A6FF"}}>A deeper example</span><h2>From a table scan to a kitchen ticket.</h2><p style={{color:"#D6E1ED"}}>A guest identifies the table, submits an order and staff see preparation status. Billing and day close are separate operational steps.</p><Link className="btn" href="/solutions/resto-order">Explore Resto Order</Link></div><div><ol className="steps"><li className="step">Scan the table QR.</li><li className="step">Submit the order.</li><li className="step">Kitchen receives and prepares it.</li><li className="step">Serve, bill and close the day.</li></ol></div></div></section>
- <section className="section"><div className="container grid grid-2"><div><span className="eyebrow">How it starts</span><h2>Understand, scope, build and hand over.</h2> <ol className="steps"><li className="step">Discovery: clarify the people, process and outcome.</li><li className="step">Scope: agree proposed features, inputs and limitations.</li><li className="step">Build and test: review working routes and examples.</li><li className="step">Handover and support options: document what is delivered.</li></ol></div><div><span className="eyebrow">Not sure yet?</span><Finder/></div></div></section>
- <section className="section" style={{background:"white"}}><div className="container"><h2>Common buyer questions</h2><div className="faq">{[["Do I need a complete specification?","No. Start with the problem, the people involved and the desired outcome."],["Is every offering a finished application?","No. This website describes proposed scope and small labelled demonstrations."],["How do we discuss pricing?","Rates are not published; discuss the agreed scope and cost drivers."]].map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div></div></section>
- <section className="section" style={{background:"var(--green)",color:"white"}}><div className="container"><h2>Building Tomorrow’s Digital Businesses</h2><p className="lede" style={{color:"white"}}>Tell us the outcome you need and we will help define a practical next step.</p><Link className="btn" style={{background:"white",color:"var(--green)",borderColor:"white"}} href="/contact">Discuss a project</Link></div></section>
-</>;
+const PILLARS = [
+  {
+    index: "01",
+    title: "Websites & commerce",
+    href: "/solutions?group=Websites%20%26%20commerce",
+    media: SITE_MEDIA.hero,
+    wide: true,
+  },
+  {
+    index: "02",
+    title: "Business & industry software",
+    href: "/solutions?group=Business%20software",
+    media: SITE_MEDIA.retail,
+    wide: false,
+  },
+  {
+    index: "03",
+    title: "Workflow automation",
+    href: "/solutions?group=Automation",
+    media: SITE_MEDIA.team,
+    wide: false,
+  },
+];
+
+const HOME_FAQS: [string, string][] = [
+  [
+    "Do I need a complete specification before reaching out?",
+    "No. Start with the problem, the people involved and the outcome you need. We work out the proposed scope together.",
+  ],
+  [
+    "Is every offering on this website a finished application?",
+    "No. This site describes proposed scope alongside small, clearly labelled sample workflows. Each project is scoped around how your team actually operates.",
+  ],
+  [
+    "How do we discuss pricing and timelines?",
+    "Rates are not published because cost depends on workflows, integrations, catalogue size and inputs. Contact us to review the drivers for your scope.",
+  ],
+];
+
+export default function Home() {
+  return (
+    <div className="home-snap-root">
+      {/* 1. Hero + 2. Push-up Business Outcome Sheet */}
+      <HeroStage>
+        {/* 2. What Are You Trying to Do? — Start from the Business Outcome */}
+        <section className="outcome-section snap-section" id="business-outcome">
+          <div className="container">
+            <div className="outcome-handle" aria-hidden="true" />
+            <div className="section-head">
+              <div>
+                <span className="section-label">What Are You Trying to Do?</span>
+                <h2>Start from the Business Outcome.</h2>
+              </div>
+              <Link href="/solutions" className="btn-link">
+                <span>View all 12 solutions</span>
+                <ArrowRightIcon size={15} />
+              </Link>
+            </div>
+
+            <div className="pillar-bento">
+              {PILLARS.map((item, idx) => (
+                <RevealOnScroll
+                  key={item.index}
+                  delayMs={idx * 70}
+                  className={item.wide ? "pillar-slot-wide" : "pillar-slot"}
+                >
+                  <TiltCard maxTilt={5} className="pillar-tilt">
+                    <Link href={item.href} className="pillar-card">
+                      <Image
+                        src={item.media.src}
+                        alt={item.media.alt}
+                        fill
+                        sizes={
+                          item.wide
+                            ? "(max-width: 960px) 100vw, 58vw"
+                            : "(max-width: 960px) 100vw, 40vw"
+                        }
+                        className="pillar-img"
+                      />
+                      <div className="pillar-scrim" aria-hidden="true" />
+                      <div className="pillar-content">
+                        <span className="pillar-index num">{item.index}</span>
+                        <h3>{item.title}</h3>
+                        <span className="pillar-cta">
+                          <span>Browse offerings</span>
+                          <ArrowRightIcon size={14} />
+                        </span>
+                      </div>
+                    </Link>
+                  </TiltCard>
+                </RevealOnScroll>
+              ))}
+            </div>
+          </div>
+        </section>
+      </HeroStage>
+
+      {/* 3. Catalog — Choose the Outcome, Then the Right Flow */}
+      <section className="catalog-section snap-section" id="catalog">
+        <div className="container">
+          <RevealOnScroll>
+            <div className="section-head">
+              <div>
+                <span className="section-label">Catalog</span>
+                <h2>Choose the Outcome, Then the Right Flow.</h2>
+              </div>
+            </div>
+            <OfferingExplorer />
+          </RevealOnScroll>
+        </div>
+      </section>
+
+      {/* 4. Featured Workflow — floating rounded dark card that pops up and stays */}
+      <section className="featured-workflow-outer snap-section" id="featured-workflow">
+        <div className="container">
+          <PopCard className="featured-workflow-card band-dark">
+            <div className="spotlight-grid">
+              <div>
+                <span className="section-label section-label-light">Featured Workflow</span>
+                <h2>From a table scan to a kitchen ticket.</h2>
+                <p className="spotlight-lede">
+                  A guest identifies the table, submits an order and kitchen staff track preparation
+                  status without chasing paper slips. Billing and day close stay separate
+                  operational steps.
+                </p>
+                <ol className="process-list">
+                  <li className="process-item">
+                    Guest scans the table QR code and identifies the table.
+                  </li>
+                  <li className="process-item">Items are selected and submitted as an order.</li>
+                  <li className="process-item">
+                    Kitchen receives the ticket and marks preparation progress.
+                  </li>
+                  <li className="process-item">
+                    Staff serve the table, issue the bill and close the day.
+                  </li>
+                </ol>
+                <div className="btn-row" style={{ marginTop: 28 }}>
+                  <Link className="btn btn-light" href="/solutions/resto-order">
+                    <span>Explore Resto Order</span>
+                    <ArrowRightIcon size={15} />
+                  </Link>
+                  <Link className="btn btn-dark-ghost" href="/guides">
+                    Read QR ordering guide
+                  </Link>
+                </div>
+              </div>
+
+              <ScrollParallax speed={22}>
+                <TiltCard maxTilt={5}>
+                  <figure className="spotlight-figure">
+                    <div className="media-viewport">
+                      <Image
+                        src={SITE_MEDIA.resto.src}
+                        alt={SITE_MEDIA.resto.alt}
+                        fill
+                        sizes="(max-width: 960px) 100vw, 500px"
+                        className="media-img"
+                      />
+                    </div>
+                  </figure>
+                </TiltCard>
+              </ScrollParallax>
+            </div>
+          </PopCard>
+        </div>
+      </section>
+
+      {/* Match your workflow */}
+      <section className="how-stage-band snap-section" id="how-it-starts">
+        <div className="container" style={{ maxWidth: 780 }}>
+          <RevealOnScroll>
+            <div className="dual-stage-head">
+              <h2>Match your workflow in three steps.</h2>
+            </div>
+            <Finder />
+          </RevealOnScroll>
+        </div>
+      </section>
+
+      {/* 7. Buyer Questions — Editorial Split Q&A */}
+      <section className="faq-band-redesign snap-section" id="buyer-questions">
+        <div className="container faq-redesign-grid">
+          <RevealOnScroll direction="left">
+            <span className="section-label">Buyer Questions</span>
+            <h2 className="faq-redesign-title">Straight answers before you commit.</h2>
+          </RevealOnScroll>
+
+          <RevealOnScroll direction="right" delayMs={60}>
+            <div className="faq-card-list">
+              {HOME_FAQS.map(([q, a], idx) => (
+                <details className="faq-card-item" key={q} open={idx === 0}>
+                  <summary className="faq-card-summary">
+                    <span className="faq-card-num num">0{idx + 1}</span>
+                    <span className="faq-card-q">{q}</span>
+                    <span className="faq-card-icon" aria-hidden="true">
+                      <ChevronDownIcon size={16} />
+                    </span>
+                  </summary>
+                  <p className="faq-card-answer">{a}</p>
+                </details>
+              ))}
+            </div>
+          </RevealOnScroll>
+        </div>
+      </section>
+
+      {/* 8. Next Step — Rounded Dark Call-to-Action Card */}
+      <section className="next-step-band snap-section" id="next-step">
+        <div className="container">
+          <RevealOnScroll>
+            <div className="next-step-card">
+              <Image
+                src={SITE_MEDIA.hero.src}
+                alt=""
+                fill
+                sizes="(max-width: 1200px) 100vw, 1200px"
+                className="next-step-bg-img"
+              />
+              <div className="next-step-scrim" aria-hidden="true" />
+              <div className="next-step-content">
+                <div className="next-step-text">
+                  <span className="hero-eyebrow">Next Step</span>
+                  <h2>Have a workflow in mind?</h2>
+                  <p className="next-step-copy">
+                    Share what is slowing your team down. We will help outline a practical scope and
+                    clear cost drivers — no obligation and no published guesswork rates.
+                  </p>
+                  <p className="next-step-tagline">
+                    PW-Surge Technologies — Building Tomorrow’s Digital Businesses.
+                  </p>
+                </div>
+                <div className="next-step-actions">
+                  <ProjectModalTrigger className="btn btn-lg btn-hero-primary">
+                    <span>Discuss a project</span>
+                    <ArrowRightIcon size={16} />
+                  </ProjectModalTrigger>
+                  <Link href="/tools" className="btn btn-lg btn-hero-secondary">
+                    Compare offerings
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </RevealOnScroll>
+        </div>
+      </section>
+
+      {/* 9. Footer is rendered globally right below <main> */}
+    </div>
+  );
 }

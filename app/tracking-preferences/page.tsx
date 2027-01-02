@@ -7,6 +7,18 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function TrackingPreferencesPage(){
-  return <div className="container section"><span className="eyebrow">Privacy choices</span><h1>Tracking preferences</h1><p>Optional analytics are off by default. They help us understand general website use but are separate from your enquiry.</p><TrackingPreferences /></div>;
+export default function TrackingPreferencesPage() {
+  return (
+    <section className="band">
+      <div className="container">
+        <span className="section-label">Privacy choices</span>
+        <h1>Tracking preferences</h1>
+        <p className="lede">
+          Optional analytics are off by default. They help measure general website usage and are
+          completely separate from submitting an enquiry.
+        </p>
+        <TrackingPreferences />
+      </div>
+    </section>
+  );
 }
